@@ -1834,7 +1834,6 @@ main { margin-left:244px; min-height:100vh; }
 .controller-metrics small { margin-top:5px; color:#718096; font-size:9px; }
 .controller-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:22px 0 14px; }
 .controller-tab { display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px; padding:10px; border:1px solid #DDE2EC; border-radius:9px; background:#fff; color:#344054; font:700 11px Inter,Arial,sans-serif; cursor:pointer; transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
-.controller-tab span,.controller-tab:not(:has(span)) { }
 .controller-tab { font-size:11px; }
 .controller-tab.active { border-color:#10069F; background:#10069F; color:#fff; box-shadow:0 5px 12px rgba(16,6,159,.14); }
 .controller-tab:not(.active):hover { border-color:#BDB8FF; background:#F8F7FF; color:#10069F; }
