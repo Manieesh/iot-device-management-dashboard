@@ -7,7 +7,11 @@
 </head>
 <body>
   <aside class="sidebar">
-    <a class="active">Dashboard</a>
+    <div class="brand">Device Management</div>
+    <nav class="side-navigation" aria-label="Main navigation">
+      <a href="#" class="active" data-page="dashboard">▦ <span>Dashboard</span></a>
+      <a href="#" data-page="manage-devices">▣ <span>Manage Devices</span></a>
+    </nav>
   </aside>
 
   <main>
@@ -59,6 +63,10 @@
       </section>
     </div>
 
+    <section id="manageDevicesPage" class="manage-devices-page" hidden>
+      <header class="dashboard-header"><div class="dashboard-heading"><h1>Manage Devices</h1><p>Add, edit, remove and review registered IoT devices.</p></div><button id="manageAddDeviceButton" class="add-device-btn" type="button">＋ Add Device</button></header>
+      <section class="content dashboard-content"><div class="manage-table-card"><div class="manage-table-heading"><div><h2>Device Inventory</h2><p id="manageDeviceCount">28 registered devices</p></div><input id="manageSearch" type="search" placeholder="Search name, hardware ID or SIM"></div><div class="table-scroll"><table class="manage-table"><thead><tr><th>Device</th><th>Hardware ID</th><th>SIM Number</th><th>Connection</th><th>Valve</th><th>Actions</th></tr></thead><tbody id="manageDeviceRows"></tbody></table></div></div></section>
+    </section>
     <div id="devicePage" hidden></div>
     <dialog id="deviceDialog" class="device-dialog">
       <form id="deviceForm" method="dialog">
