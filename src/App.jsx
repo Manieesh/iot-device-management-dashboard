@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 
 const seed = Array.from({ length: 28 }, (_, i) => ({
   id: i + 1,
