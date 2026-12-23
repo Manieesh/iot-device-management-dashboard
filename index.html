@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="active">Dashboard</a>
+  </aside>
+
+  <main>
+    <div id="dashboard">
+      <header class="dashboard-header">
+        <div class="dashboard-heading">
+          <h1>Device Overview</h1>
+          <p>Monitor connected hardware and valve status across the fleet.</p>
+        </div>
+        <div class="dashboard-search">
+          <input id="search" type="search" placeholder="Search device or SIM">
+        </div>
+      </header>
+
+      <section class="content dashboard-content">
+        <div class="summary">
+          <article>
+            <small>Total Devices</small>
+            <b id="totalCount">28</b>
+            <span>Registered units</span>
+          </article>
+          <article>
+            <small>Online Devices</small>
+            <b id="onlineCount">24</b>
+            <span>Currently connected</span>
+          </article>
+          <article>
+            <small>Offline Devices</small>
+            <b id="offlineCount">4</b>
+            <span>Not currently connected</span>
+          </article>
+        </div>
+
+        <div class="devices-toolbar">
+          <div>
+            <h2>Connected Devices</h2>
+            <p>Select a device to view details and controls.</p>
+          </div>
+          <div class="device-filters" aria-label="Device filters">
+            <button class="filter-btn active" data-filter="all">All Devices</button>
+            <button class="filter-btn" data-filter="online">Online</button>
+            <button class="filter-btn" data-filter="offline">Offline</button>
+            <button class="filter-btn" data-filter="open">Valve Open</button>
+            <button class="filter-btn" data-filter="closed">Valve Closed</button>
+          </div>
+        </div>
+
+        <div id="devices" class="devices"></div>
+      </section>
+    </div>
+
+    <div id="devicePage" hidden></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
