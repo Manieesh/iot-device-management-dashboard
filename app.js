@@ -305,6 +305,10 @@ async function sendCommand(action) {
 
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || "Command failed");
+    if (selectedId !== d.id) {
+      commandInProgress = false;
+      return;
+    }
 
     const acknowledgement = String(result.hardwareAcknowledgement).toLowerCase();
     const hardwareAcknowledged =
@@ -322,6 +326,7 @@ async function sendCommand(action) {
     if (hardwareAcknowledged && result.success !== false) {
       d.open = String(result.valveStatus || action).toLowerCase() === "open";
       d.lastCommunication = new Date().toISOString().slice(0, 16).replace("T", " ");
+      persistDevices();
       renderDevice({
         processing: "Completed",
         outgoingSms: result.outgoingSmsStatus || "Delivered",
@@ -331,6 +336,7 @@ async function sendCommand(action) {
     }
   } catch (error) {
     commandInProgress = false;
+    if (selectedId !== d.id) return;
     renderDevice({
       processing: "Failed",
       outgoingSms: "Not delivered",
