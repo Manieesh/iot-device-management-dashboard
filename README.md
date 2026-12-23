@@ -1,49 +1,43 @@
 # IoT Device Management Dashboard
 
-A static, browser-based dashboard prototype for viewing an IoT device fleet, maintaining a local device inventory, and preparing controller SMS command previews.
+A React + Vite frontend for IoT device inventory, valve status, and controller command previews.
 
-## Project structure
+## Technology stack
 
-```text
-iot-device-management-dashboard/
-├── index.html   # Page structure and dashboard sections
-├── styles.css   # Layout, responsive styling and SCADA-inspired visuals
-├── app.js       # Device data, rendering, navigation and interactions
-└── README.md    # Setup notes and current integration boundaries
-```
+- React 18 and JSX
+- Vite 5
+- CSS3 responsive styling
+- React Hooks for UI state
+- Browser LocalStorage for local device inventory
+- Fetch API for the optional valve command backend
+- Git and GitHub
 
 ## Run locally
 
-1. Clone or download this repository.
-2. Open the project folder in VS Code.
-3. Start `index.html` with the VS Code Live Server extension, or use another local static HTTP server.
-4. Open the local URL shown by the server.
+1. Install Node.js (LTS).
+2. Open this project folder in a terminal.
+3. Run `npm install`.
+4. Run `npm run dev`.
+5. Open the local URL printed by Vite (normally `http://localhost:5173`).
 
-No npm install or build step is required for the current static frontend.
+Create a production build with `npm run build`; preview it with `npm run preview`.
 
 ## Current functionality
 
-- Dashboard cards, device search and status filters.
-- Manage Devices page with add, edit, delete and view actions.
-- Device details and valve status display.
+- Dashboard summary, device search and status filters.
+- Manage Devices with add, edit, delete and view actions.
+- Device details and SCADA-style valve status display.
 - Controller Management tabs for configuration, alarms, controller actions and firmware update.
-- SMS command preview generation for the controller forms.
-- Browser-local persistence using `localStorage`.
+- Ten controller SMS command preview functions.
+- Local browser persistence through `localStorage`.
 
-## Important integration boundaries
+## Integration boundaries
 
-- The initial device list is sample data. Its connection and valve states are not live hardware readings.
-- Device inventory changes are stored in the current browser only. They are not shared with other users or devices.
-- Controller forms prepare command strings for review. They do not send SMS messages.
-- Valve OPEN/CLOSE actions make a POST request to `/api/devices/:id/command`. A compatible backend must implement this endpoint and return the expected command-delivery and hardware-acknowledgement fields. No backend implementation is included in this repository.
-- The SMS command formats shown in the preview must be checked against the actual controller protocol documentation before connecting to hardware.
+- Initial device records are sample data, not live hardware telemetry.
+- Inventory changes are stored in the current browser only.
+- Controller forms prepare SMS command strings; they do not send SMS.
+- Valve OPEN/CLOSE actions call `POST /api/devices/:id/command`. A compatible backend must implement this endpoint and return command-delivery and hardware-acknowledgement fields.
+- No backend, database, authentication service, or SMS gateway is included.
+- Verify SMS command formats against the actual controller protocol before connecting to hardware.
 
-## Before production use
-
-1. Connect a real device registry and authentication/authorization layer.
-2. Implement and secure the command API and SMS gateway integration on the server.
-3. Validate incoming SMS messages and controller acknowledgements.
-4. Add automated tests for device management, command formatting and API failures.
-5. Replace sample device states with verified telemetry from the hardware.
-
-Never treat a generated command preview as proof that a command was delivered or executed.
+Never treat a command preview as proof that a command was delivered or executed.
