@@ -376,7 +376,7 @@ function deleteManagedDevice(id) {
   data = data.filter(item => item.id !== id);
   persistDevices(); render(); renderManageDevices();
 }
-document.getElementById("addDeviceButton").addEventListener("click", () => openDeviceForm());
+// Add Device is available only from the Manage Devices page.
 document.getElementById("manageAddDeviceButton").addEventListener("click", () => openDeviceForm());
 document.getElementById("closeDeviceDialog").addEventListener("click", () => deviceDialog.close());
 document.getElementById("cancelDeviceDialog").addEventListener("click", () => deviceDialog.close());
