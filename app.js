@@ -1,4 +1,4 @@
-const data = Array.from({ length: 28 }, (_, i) => ({
+const defaultDevices = Array.from({ length: 28 }, (_, i) => ({
   id: i + 1,
   hardwareId: `HW-${String(i + 1).padStart(3, "0")}`,
   sim: `•••• ${2301 + i}`,
@@ -6,6 +6,10 @@ const data = Array.from({ length: 28 }, (_, i) => ({
   open: ![3, 6, 10, 13, 17, 21, 25, 28].includes(i + 1),
   lastCommunication: `2026-12-23 ${String(8 + (i % 12)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}`
 }));
+
+let data = (() => { try { const saved = JSON.parse(localStorage.getItem("iotDashboardDevices")); return Array.isArray(saved) ? saved : defaultDevices; } catch { return defaultDevices; } })();
+let editingDeviceId = null;
+function persistDevices() { localStorage.setItem("iotDashboardDevices", JSON.stringify(data)); }
 
 let filter = "all";
 let selectedId = null;
@@ -16,7 +20,8 @@ const dashboard = document.getElementById("dashboard");
 const devicePage = document.getElementById("devicePage");
 
 function deviceLabel(id) {
-  return `Device ${String(id).padStart(2, "0")}`;
+  const device = data.find(item => item.id === id);
+  return device?.name || `Device ${String(id).padStart(2, "0")}`;
 }
 
 function render() {
@@ -30,7 +35,7 @@ function render() {
   };
   const list = data.filter(d =>
     matchesFilter(d) &&
-    `${deviceLabel(d.id)} ${d.sim}`.toLowerCase().includes(q)
+    `${deviceLabel(d.id)} ${d.hardwareId} ${d.sim}`.toLowerCase().includes(q)
   );
 
   root.innerHTML = list.map(d => `
@@ -45,13 +50,14 @@ function render() {
         <span class="valve-label">Valve status</span>
         <span class="valve-state ${d.open ? "" : "closed"}">${d.open ? "OPEN" : "CLOSED"}</span>
       </div>
-      <div class="device-actions"><button type="button" data-edit="${d.id}">Edit</button><button type="button" data-delete="${d.id}">Delete</button></div>
+
     </article>
   `).join("");
 
   document.getElementById("totalCount").textContent = data.length;
   document.getElementById("onlineCount").textContent = data.filter(d => d.online).length;
   document.getElementById("offlineCount").textContent = data.filter(d => !d.online).length;
+  renderManageDevices();
 }
 
 function showDashboard() {
@@ -333,5 +339,71 @@ root.addEventListener("keydown", event => {
     showDevice(Number(card.dataset.id));
   }
 });
+
+
+const managePage = document.getElementById("manageDevicesPage");
+function renderManageDevices() {
+  const rows = document.getElementById("manageDeviceRows");
+  if (!rows) return;
+  const query = (document.getElementById("manageSearch")?.value || "").toLowerCase();
+  const filtered = data.filter(d => `${deviceLabel(d.id)} ${d.hardwareId} ${d.sim}`.toLowerCase().includes(query));
+  document.getElementById("manageDeviceCount").textContent = `${filtered.length} of ${data.length} registered devices`;
+  rows.innerHTML = filtered.map(d => `<tr><td><strong>${deviceLabel(d.id)}</strong></td><td>${d.hardwareId}</td><td>${d.sim}</td><td><span class="status ${d.online ? "" : "offline"}">${d.online ? "Online" : "Offline"}</span></td><td><span class="valve-state ${d.open ? "" : "closed"}">${d.open ? "OPEN" : "CLOSED"}</span></td><td><button class="table-action" data-manage-edit="${d.id}" type="button">Edit</button><button class="table-action danger" data-manage-delete="${d.id}" type="button">Delete</button><button class="table-action" data-manage-open="${d.id}" type="button">View</button></td></tr>`).join("") || '<tr><td colspan="6" class="empty-row">No devices match your search.</td></tr>';
+}
+function showPage(page) {
+  dashboard.hidden = page !== "dashboard";
+  managePage.hidden = page !== "manage-devices";
+  devicePage.hidden = true;
+  document.querySelectorAll(".side-navigation a").forEach(link => link.classList.toggle("active", link.dataset.page === page));
+  if (page === "manage-devices") renderManageDevices();
+}
+document.querySelectorAll(".side-navigation a").forEach(link => link.addEventListener("click", event => { event.preventDefault(); selectedId = null; showPage(link.dataset.page); }));
+const deviceDialog = document.getElementById("deviceDialog");
+function openDeviceForm(id = null) {
+  editingDeviceId = id;
+  const d = data.find(item => item.id === id);
+  document.getElementById("deviceDialogTitle").textContent = d ? "Edit Device" : "Add Device";
+  document.getElementById("formDeviceName").value = d?.name || "";
+  document.getElementById("formHardwareId").value = d?.hardwareId || "";
+  document.getElementById("formSim").value = d?.sim || "";
+  document.getElementById("formOnline").value = String(d?.online ?? false);
+  document.getElementById("formValve").value = String(d?.open ?? false);
+  deviceDialog.showModal();
+}
+function deleteManagedDevice(id) {
+  const d = data.find(item => item.id === id);
+  if (!d || !confirm(`Delete ${deviceLabel(id)} from this browser's device inventory?`)) return;
+  data = data.filter(item => item.id !== id);
+  persistDevices(); render(); renderManageDevices();
+}
+document.getElementById("addDeviceButton").addEventListener("click", () => openDeviceForm());
+document.getElementById("manageAddDeviceButton").addEventListener("click", () => openDeviceForm());
+document.getElementById("closeDeviceDialog").addEventListener("click", () => deviceDialog.close());
+document.getElementById("cancelDeviceDialog").addEventListener("click", () => deviceDialog.close());
+document.getElementById("deviceForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const name = document.getElementById("formDeviceName").value.trim();
+  const hardwareId = document.getElementById("formHardwareId").value.trim();
+  const sim = document.getElementById("formSim").value.trim();
+  const duplicate = data.some(d => d.id !== editingDeviceId && (d.hardwareId.toLowerCase() === hardwareId.toLowerCase() || d.sim.toLowerCase() === sim.toLowerCase()));
+  if (duplicate) { alert("A device with this Hardware ID or SIM number already exists."); return; }
+  if (editingDeviceId !== null) {
+    const d = data.find(item => item.id === editingDeviceId);
+    Object.assign(d, { name, hardwareId, sim, online: document.getElementById("formOnline").value === "true", open: document.getElementById("formValve").value === "true" });
+  } else {
+    const id = Math.max(0, ...data.map(d => d.id)) + 1;
+    data.push({ id, name, hardwareId, sim, online: document.getElementById("formOnline").value === "true", open: document.getElementById("formValve").value === "true", lastCommunication: "Not yet communicated" });
+  }
+  persistDevices(); deviceDialog.close(); render(); renderManageDevices();
+});
+document.getElementById("manageDeviceRows").addEventListener("click", event => {
+  const edit = event.target.closest("[data-manage-edit]");
+  const del = event.target.closest("[data-manage-delete]");
+  const view = event.target.closest("[data-manage-open]");
+  if (edit) openDeviceForm(Number(edit.dataset.manageEdit));
+  if (del) deleteManagedDevice(Number(del.dataset.manageDelete));
+  if (view) showDevice(Number(view.dataset.manageOpen));
+});
+document.getElementById("manageSearch").addEventListener("input", renderManageDevices);
 
 render();
