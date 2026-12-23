@@ -9,7 +9,15 @@ const defaultDevices = Array.from({ length: 28 }, (_, i) => ({
 
 let data = (() => { try { const saved = JSON.parse(localStorage.getItem("iotDashboardDevices")); return Array.isArray(saved) ? saved : defaultDevices; } catch { return defaultDevices; } })();
 let editingDeviceId = null;
-function persistDevices() { localStorage.setItem("iotDashboardDevices", JSON.stringify(data)); }
+function persistDevices() {
+  try {
+    localStorage.setItem("iotDashboardDevices", JSON.stringify(data));
+    return true;
+  } catch (error) {
+    alert("Changes could not be saved in this browser. Check available storage and privacy settings.");
+    return false;
+  }
+}
 
 let filter = "all";
 let selectedId = null;
@@ -18,6 +26,12 @@ let commandInProgress = false;
 const root = document.getElementById("devices");
 const dashboard = document.getElementById("dashboard");
 const devicePage = document.getElementById("devicePage");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
 
 function deviceLabel(id) {
   const device = data.find(item => item.id === id);
@@ -35,17 +49,17 @@ function render() {
   };
   const list = data.filter(d =>
     matchesFilter(d) &&
-    `${deviceLabel(d.id)} ${d.hardwareId} ${d.sim}`.toLowerCase().includes(q)
+    `${escapeHTML(deviceLabel(d.id))} ${escapeHTML(d.hardwareId)} ${escapeHTML(d.sim)}`.toLowerCase().includes(q)
   );
 
   root.innerHTML = list.map(d => `
     <article class="device" tabindex="0" role="button" data-id="${d.id}"
-      aria-label="Open ${deviceLabel(d.id)} details">
+      aria-label="Open ${escapeHTML(deviceLabel(d.id))} details">
       <div class="device-top">
-        <div class="device-name">${deviceLabel(d.id)}</div>
+        <div class="device-name">${escapeHTML(deviceLabel(d.id))}</div>
         <span class="status ${d.online ? "" : "offline"}">${d.online ? "Online" : "Offline"}</span>
       </div>
-      <div class="device-sim">SIM <span>${d.sim}</span></div>
+      <div class="device-sim">SIM <span>${escapeHTML(d.sim)}</span></div>
       <div class="device-bottom">
         <span class="valve-label">Valve status</span>
         <span class="valve-state ${d.open ? "" : "closed"}">${d.open ? "OPEN" : "CLOSED"}</span>
@@ -85,7 +99,7 @@ function renderDevice(commandResult = null) {
       <button class="back-btn" id="backButton"><span aria-hidden="true">←</span> Back to Dashboard</button>
       <div class="detail-header">
         <div class="device-heading">
-          <h1>${deviceLabel(d.id)}</h1>
+          <h1>${escapeHTML(deviceLabel(d.id))}</h1>
         </div>
         <div class="connection-status">
           <span class="status ${d.online ? "" : "offline"}">${d.online ? "Online" : "Offline"}</span>
@@ -96,10 +110,10 @@ function renderDevice(commandResult = null) {
         <article class="detail-card">
           <h2>Information</h2>
           <dl>
-            <div><dt>Hardware ID</dt><dd>${d.hardwareId}</dd></div>
-            <div><dt>SIM identifier</dt><dd>${d.sim}</dd></div>
+            <div><dt>Hardware ID</dt><dd>${escapeHTML(d.hardwareId)}</dd></div>
+            <div><dt>SIM identifier</dt><dd>${escapeHTML(d.sim)}</dd></div>
             <div><dt>Connection status</dt><dd>${d.online ? "Online" : "Offline"}</dd></div>
-            <div><dt>Last communication</dt><dd>${d.lastCommunication}</dd></div>
+            <div><dt>Last communication</dt><dd>${escapeHTML(d.lastCommunication)}</dd></div>
           </dl>
         </article>
 
@@ -134,12 +148,12 @@ function renderDevice(commandResult = null) {
 
 
       <section class="controller-management">
-<div class="management-heading"><div><h2>Controller Management</h2><p>Monitor controller information and manage its configuration.</p></div><span class="management-device">${deviceLabel(d.id)}</span></div>
+<div class="management-heading"><div><h2>Controller Management</h2><p>Monitor controller information and manage its configuration.</p></div><span class="management-device">${escapeHTML(deviceLabel(d.id))}</span></div>
 <div class="controller-overview">
 <div class="controller-illustration" aria-hidden="true"><div class="controller-halo"><div class="controller-unit"><span class="controller-unit-brand">K</span><span class="controller-unit-name">SMART CONTROLLER</span><div class="controller-leds"><i></i><i></i><i></i></div></div></div></div>
 <div class="controller-details"><h3>Controller status</h3><dl>
 <div><dt>Connection</dt><dd><span class="status ${d.online ? "" : "offline"}">${d.online ? "Online" : "Offline"}</span></dd></div>
-<div><dt>Hardware ID</dt><dd>${d.hardwareId}</dd></div><div><dt>SIM number</dt><dd>${d.sim}</dd></div><div><dt>Last communication</dt><dd>${d.lastCommunication || "Not available"}</dd></div>
+<div><dt>Hardware ID</dt><dd>${escapeHTML(d.hardwareId)}</dd></div><div><dt>SIM number</dt><dd>${escapeHTML(d.sim)}</dd></div><div><dt>Last communication</dt><dd>${escapeHTML(d.lastCommunication || "Not available")}</dd></div>
 </dl></div>
 <div class="controller-metrics"><div><span class="metric-symbol">⌘</span><b>10</b><small>Available functions</small></div><div><span class="metric-symbol">SMS</span><b>Preview</b><small>Command mode</small></div><div><span class="metric-symbol">↔</span><b>${d.open ? "OPEN" : "CLOSED"}</b><small>Valve state</small></div></div>
 </div>
@@ -160,19 +174,19 @@ function renderDevice(commandResult = null) {
           <div class="response-grid">
             <div class="response-indicator">
               <span class="response-icon processing-icon" aria-hidden="true">↻</span>
-              <div><small>Command Processing</small><b>${commandResult.processing}</b></div>
+              <div><small>Command Processing</small><b>${escapeHTML(commandResult.processing)}</b></div>
             </div>
             <div class="response-indicator sms-indicator">
               <span class="response-icon sms-icon" aria-hidden="true">SMS</span>
               <div>
                 <small>SMS Delivery</small>
-                <b>${commandResult.outgoingSms}</b>
-                <span class="response-detail">Incoming: ${commandResult.incomingSms}</span>
+                <b>${escapeHTML(commandResult.outgoingSms)}</b>
+                <span class="response-detail">Incoming: ${escapeHTML(commandResult.incomingSms)}</span>
               </div>
             </div>
             <div class="response-indicator">
               <span class="response-icon ack-icon" aria-hidden="true">✓</span>
-              <div><small>Hardware Acknowledgement</small><b>${commandResult.acknowledgement}</b></div>
+              <div><small>Hardware Acknowledgement</small><b>${escapeHTML(commandResult.acknowledgement)}</b></div>
             </div>
           </div>
         ` : `
@@ -207,7 +221,7 @@ function renderDevice(commandResult = null) {
               <span class="activity-marker" aria-hidden="true"></span>
               <div>
                 <b>Last communication recorded</b>
-                <time>${d.lastCommunication}</time>
+                <time>${escapeHTML(d.lastCommunication)}</time>
               </div>
             </div>
           </div>
@@ -235,7 +249,6 @@ function renderDevice(commandResult = null) {
       event.preventDefault();
       const v = Object.fromEntries(new FormData(form).entries());
       let command = "";
-      const pad = value => String(value).padStart(2, "0");
       switch (form.dataset.feature) {
         case "serial": command = "*SL," + v.serial.trim() + ",$"; break;
         case "time": {
@@ -359,9 +372,9 @@ function renderManageDevices() {
   const rows = document.getElementById("manageDeviceRows");
   if (!rows) return;
   const query = (document.getElementById("manageSearch")?.value || "").toLowerCase();
-  const filtered = data.filter(d => `${deviceLabel(d.id)} ${d.hardwareId} ${d.sim}`.toLowerCase().includes(query));
+  const filtered = data.filter(d => `${escapeHTML(deviceLabel(d.id))} ${escapeHTML(d.hardwareId)} ${escapeHTML(d.sim)}`.toLowerCase().includes(query));
   document.getElementById("manageDeviceCount").textContent = `${filtered.length} of ${data.length} registered devices`;
-  rows.innerHTML = filtered.map(d => `<tr><td><strong>${deviceLabel(d.id)}</strong></td><td>${d.hardwareId}</td><td>${d.sim}</td><td><span class="status ${d.online ? "" : "offline"}">${d.online ? "Online" : "Offline"}</span></td><td><span class="valve-state ${d.open ? "" : "closed"}">${d.open ? "OPEN" : "CLOSED"}</span></td><td><button class="table-action" data-manage-edit="${d.id}" type="button">Edit</button><button class="table-action danger" data-manage-delete="${d.id}" type="button">Delete</button><button class="table-action" data-manage-open="${d.id}" type="button">View</button></td></tr>`).join("") || '<tr><td colspan="6" class="empty-row">No devices match your search.</td></tr>';
+  rows.innerHTML = filtered.map(d => `<tr><td><strong>${escapeHTML(deviceLabel(d.id))}</strong></td><td>${escapeHTML(d.hardwareId)}</td><td>${escapeHTML(d.sim)}</td><td><span class="status ${d.online ? "" : "offline"}">${d.online ? "Online" : "Offline"}</span></td><td><span class="valve-state ${d.open ? "" : "closed"}">${d.open ? "OPEN" : "CLOSED"}</span></td><td><button class="table-action" data-manage-edit="${d.id}" type="button">Edit</button><button class="table-action danger" data-manage-delete="${d.id}" type="button">Delete</button><button class="table-action" data-manage-open="${d.id}" type="button">View</button></td></tr>`).join("") || '<tr><td colspan="6" class="empty-row">No devices match your search.</td></tr>';
 }
 function showPage(page) {
   dashboard.hidden = page !== "dashboard";
