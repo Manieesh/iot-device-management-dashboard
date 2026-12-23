@@ -417,7 +417,12 @@ document.getElementById("deviceForm").addEventListener("submit", event => {
   const name = document.getElementById("formDeviceName").value.trim();
   const hardwareId = document.getElementById("formHardwareId").value.trim();
   const sim = document.getElementById("formSim").value.trim();
-  const duplicate = data.some(d => d.id !== editingDeviceId && (d.hardwareId.toLowerCase() === hardwareId.toLowerCase() || d.sim.toLowerCase() === sim.toLowerCase()));
+  if (!name || !hardwareId || !sim) {
+    alert("Please complete all device fields before saving.");
+    [document.getElementById("formDeviceName"), document.getElementById("formHardwareId"), document.getElementById("formSim")].find(input => !input.value.trim())?.focus();
+    return;
+  }
+  const duplicate = data.some(d => d.id !== editingDeviceId && (String(d.hardwareId).trim().toLowerCase() === hardwareId.toLowerCase() || String(d.sim).trim().toLowerCase() === sim.toLowerCase()));
   if (duplicate) { alert("A device with this Hardware ID or SIM number already exists."); return; }
   if (editingDeviceId !== null) {
     const d = data.find(item => item.id === editingDeviceId);
