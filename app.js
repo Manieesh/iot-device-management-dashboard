@@ -45,6 +45,7 @@ function render() {
         <span class="valve-label">Valve status</span>
         <span class="valve-state ${d.open ? "" : "closed"}">${d.open ? "OPEN" : "CLOSED"}</span>
       </div>
+      <div class="device-actions"><button type="button" data-edit="${d.id}">Edit</button><button type="button" data-delete="${d.id}">Delete</button></div>
     </article>
   `).join("");
 
