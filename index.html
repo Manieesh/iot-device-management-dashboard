@@ -46,13 +46,13 @@
             <h2>Connected Devices</h2>
             <p>Select a device to view details and controls.</p>
           </div>
-          <div class="device-filters" aria-label="Device filters">
+          <div class="toolbar-actions"><button id="addDeviceButton" class="add-device-btn" type="button">＋ Add Device</button><div class="device-filters" aria-label="Device filters">
             <button class="filter-btn active" data-filter="all">All Devices</button>
             <button class="filter-btn" data-filter="online">Online</button>
             <button class="filter-btn" data-filter="offline">Offline</button>
             <button class="filter-btn" data-filter="open">Valve Open</button>
             <button class="filter-btn" data-filter="closed">Valve Closed</button>
-          </div>
+          </div></div>
         </div>
 
         <div id="devices" class="devices"></div>
@@ -60,6 +60,17 @@
     </div>
 
     <div id="devicePage" hidden></div>
+    <dialog id="deviceDialog" class="device-dialog">
+      <form id="deviceForm" method="dialog">
+        <div class="dialog-heading"><div><h2 id="deviceDialogTitle">Add Device</h2><p>Enter the device and SIM details.</p></div><button type="button" id="closeDeviceDialog" class="dialog-close" aria-label="Close">×</button></div>
+        <label>Device name<input id="formDeviceName" required maxlength="40" placeholder="e.g. Device 29"></label>
+        <label>Hardware ID<input id="formHardwareId" required maxlength="40" placeholder="e.g. HW-029"></label>
+        <label>SIM number<input id="formSim" required maxlength="20" placeholder="Enter SIM number"></label>
+        <label>Initial connection status<select id="formOnline"><option value="false">Offline</option><option value="true">Online</option></select></label>
+        <label>Initial valve status<select id="formValve"><option value="false">CLOSED</option><option value="true">OPEN</option></select></label>
+        <div class="dialog-actions"><button type="button" id="cancelDeviceDialog" class="dialog-cancel">Cancel</button><button type="submit" id="saveDeviceButton" class="add-device-btn">Save Device</button></div>
+      </form>
+    </dialog>
   </main>
 
   <script src="app.js"></script>
